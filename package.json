@@ -1,0 +1,27 @@
+{
+  "name": "icu-message-playground",
+  "version": "1.0.0",
+  "description": "Offline, dependency-free playground and engine for authoring and previewing ICU MessageFormat strings across locales.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    "./icu": "./src/icu.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/render.js",
+    "serve": "node --version >/dev/null && python3 -m http.server 8080"
+  },
+  "keywords": [
+    "icu",
+    "messageformat",
+    "i18n",
+    "l10n",
+    "pluralization",
+    "intl"
+  ]
+}

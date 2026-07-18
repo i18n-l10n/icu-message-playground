@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ICU Message Playground</title>
+    <meta
+      name="description"
+      content="An offline, dependency-free playground for authoring and previewing ICU MessageFormat strings live across locales."
+    />
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1><span class="brace">{</span> ICU Message Playground <span class="brace">}</span></h1>
+          <p class="tag">
+            Author ICU MessageFormat strings and preview them live across locales — fully offline.
+          </p>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+          ☾ Dark
+        </button>
+      </header>
+
+      <div id="presets" class="presets" aria-label="Preset examples"></div>
+
+      <main class="grid">
+        <!-- Editor ---------------------------------------------------------- -->
+        <section class="card" aria-labelledby="editor-h">
+          <h2 id="editor-h">Message</h2>
+          <div class="body">
+            <label class="field" for="message">ICU MessageFormat pattern</label>
+            <textarea id="message" spellcheck="false" autocapitalize="off" autocomplete="off"
+              aria-describedby="message-hint"></textarea>
+            <p id="message-hint" class="hint">
+              Use <code class="inline">{name}</code>, <code class="inline">{n, plural, …}</code>,
+              <code class="inline">{g, select, …}</code>. Wrap literal braces in apostrophes:
+              <code class="inline">'{'</code>.
+            </p>
+
+            <label class="field" for="args" style="margin-top: 0.9rem">Arguments (JSON)</label>
+            <textarea id="args" class="args-input" spellcheck="false" autocapitalize="off"
+              autocomplete="off" aria-describedby="args-hint"></textarea>
+            <p id="args-hint" class="hint">
+              A JSON object mapping argument names to values, e.g.
+              <code class="inline">{ "count": 3 }</code>. Dates accept ISO strings or timestamps.
+            </p>
+
+            <div class="locales">
+              <span class="field">Locales</span>
+              <div id="locale-list" class="locale-list" role="group" aria-label="Locales"></div>
+              <p class="base-note">
+                The <strong>base locale</strong> is <code class="inline">en</code> (highlighted).
+                Compare how plural categories and number/date formats shift per locale.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results --------------------------------------------------------- -->
+        <section class="card" aria-labelledby="results-h">
+          <h2 id="results-h">Live preview</h2>
+          <div class="body">
+            <div id="results" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Docs -------------------------------------------------------------- -->
+      <details class="docs">
+        <summary>Docs &amp; syntax reference</summary>
+        <div class="docs-body">
+          <h3>Plural</h3>
+          <p>
+            <code>{n, plural, one {# item} other {# items}}</code> picks a branch from the CLDR
+            plural <em>category</em> of <code>n</code> for the locale (<code>zero</code>,
+            <code>one</code>, <code>two</code>, <code>few</code>, <code>many</code>,
+            <code>other</code>). <code>#</code> is replaced by the formatted number, <code>=N</code>
+            matches an exact value, and <code>offset:N</code> subtracts before selecting.
+            See the
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/icu-message-format-deep-dive/icu-message-format-syntax-for-complex-plurals/">syntax for complex plurals</a>
+            and
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/pluralization-rules-across-languages/">pluralization rules across languages</a>.
+          </p>
+
+          <h3>Select</h3>
+          <p>
+            <code>{gender, select, female {she} male {he} other {they}}</code> chooses a branch by
+            exact string match and always needs an <code>other</code>. Nesting a plural inside a
+            select is common — mind the brace escaping, covered in
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/icu-message-format-deep-dive/icu-nested-select-message-escaping-errors/">nested select message escaping errors</a>.
+          </p>
+
+          <h3>Selectordinal</h3>
+          <p>
+            <code>{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}</code> uses the
+            <em>ordinal</em> plural rules, which differ from cardinal plural for the same number.
+            The classic mistakes are in
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/icu-message-format-deep-dive/icu-select-ordinal-vs-plural-pitfalls/">selectordinal vs plural pitfalls</a>.
+          </p>
+
+          <h3>Numbers, skeletons &amp; dates</h3>
+          <p>
+            <code>{v, number, percent}</code>, <code>{v, number, currency}</code>, or a skeleton
+            like <code>{v, number, ::currency/EUR .00}</code> / <code>::compact-short</code> /
+            <code>::.##</code>. Dates and times take <code>short|medium|long|full</code>
+            (<code>{d, date, long}</code>). Background in
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/date-number-formatting-standards/">date &amp; number formatting standards</a>.
+          </p>
+
+          <h3>Escaping</h3>
+          <p>
+            An apostrophe quotes ICU syntax: <code>'{'</code> is a literal <code>{</code>,
+            <code>''</code> is a literal apostrophe, and a lone <code>'</code> before an ordinary
+            character stays as-is.
+          </p>
+
+          <h3>Debugging category mismatches</h3>
+          <p>
+            When a translation shows the wrong plural form, compare the CLDR categories a language
+            actually defines — see
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/pluralization-rules-across-languages/handling-pluralization-in-arabic-and-slavic-languages/">Arabic &amp; Slavic plurals</a>
+            and
+            <a href="https://www.i18n-l10n.com/core-i18n-architecture-locale-negotiation/pluralization-rules-across-languages/cldr-plural-category-mismatch-debugging/">CLDR plural category mismatch debugging</a>.
+          </p>
+        </div>
+      </details>
+
+      <footer class="credit">
+        Built as an open tool for the
+        <a href="https://www.i18n-l10n.com">i18n &amp; l10n Pipelines</a> reference —
+        end-to-end internationalization and localization documentation.
+      </footer>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

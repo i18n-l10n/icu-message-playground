@@ -1,0 +1,22 @@
+{
+  "unread": {
+    "message": "{count, plural, one {# unread message} other {# unread messages}}",
+    "args": { "count": 5 },
+    "locales": ["en", "pl", "ru", "ar"]
+  },
+  "podium": {
+    "message": "You finished {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}!",
+    "args": { "place": 2 },
+    "locales": ["en"]
+  },
+  "invite": {
+    "message": "{host, select, female {She invited} male {He invited} other {They invited}} {count, plural, offset:1 =0 {nobody} =1 {one guest} one {# guest} other {# guests}}.",
+    "args": { "host": "female", "count": 3 },
+    "locales": ["en"]
+  },
+  "receipt": {
+    "message": "Charged {amount, number, ::currency/EUR .00} on {when, date, long}.",
+    "args": { "amount": 1499.9, "when": "2026-02-01T00:00:00Z" },
+    "locales": ["en", "fr", "de"]
+  }
+}
